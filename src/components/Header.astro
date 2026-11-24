@@ -76,6 +76,16 @@ const isActive = (path: string) => {
       >
         <li class="col-span-2">
           <a
+            href="/conversations"
+            class:list={{
+              "active-nav bg-muted/60": isActive("/conversations"),
+            }}
+          >
+            Conversations
+          </a>
+        </li>
+        <li class="col-span-2">
+          <a
             href="/explainers"
             class:list={{ "active-nav bg-muted/60": isActive("/explainers") }}
           >
@@ -139,22 +149,20 @@ const isActive = (path: string) => {
             <span class="sr-only">Search</span>
           </LinkButton>
         </li>
-        {
-          SITE.lightAndDarkMode && (
-            <li class="col-span-1 flex items-center justify-center">
-              <button
-                id="theme-btn"
-                class="focus-outline relative size-12 rounded-lg p-4 text-foreground/70 hover:bg-muted/60 hover:text-foreground sm:size-10 sm:p-3"
-                title="Toggles light & dark"
-                aria-label="auto"
-                aria-live="polite"
-              >
-                <IconMoon class="absolute top-[50%] left-[50%] -translate-[50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-                <IconSunHigh class="absolute top-[50%] left-[50%] -translate-[50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-              </button>
-            </li>
-          )
-        }
+        {SITE.lightAndDarkMode && (
+          <li class="col-span-1 flex items-center justify-center">
+            <button
+              id="theme-btn"
+              class="focus-outline relative size-12 rounded-lg p-4 text-foreground/70 hover:bg-muted/60 hover:text-foreground sm:size-10 sm:p-3"
+              title="Toggles light & dark"
+              aria-label="auto"
+              aria-live="polite"
+            >
+              <IconMoon class="absolute top-[50%] left-[50%] -translate-[50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+              <IconSunHigh class="absolute top-[50%] left-[50%] -translate-[50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+            </button>
+          </li>
+        )}
       </ul>
     </nav>
   </div>
