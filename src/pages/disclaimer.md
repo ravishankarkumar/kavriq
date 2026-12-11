@@ -6,7 +6,7 @@ layout: ../layouts/EditorialMarkdownLayout.astro
 
 **Last Updated:** April 2026
 
-Kavriq is an independent technology publication. The site also hosts previously published technical reference material.
+Kavriq is an independent publication covering technology, AI and careers. We explore how technology is changing the world, the way we work, and the lives we live.
 
 The site is still evolving, and some examples, code snippets, commands, notebooks, or companion projects may not run exactly as written in every environment.
 

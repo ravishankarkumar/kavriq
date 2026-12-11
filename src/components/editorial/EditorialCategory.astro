@@ -15,6 +15,25 @@ const section = sections[category];
 const stories = (await getStories()).filter(
   story => story.category === category
 );
+const groups =
+  category === "conversations"
+    ? [
+        {
+          title: "Full Conversations",
+          stories: stories.filter(story => story.format === "full-podcast"),
+        },
+        {
+          title: "Conversation Highlights",
+          stories: stories.filter(
+            story => story.format === "podcast-highlight"
+          ),
+        },
+        {
+          title: "Conversation Shorts",
+          stories: stories.filter(story => story.format === "short"),
+        },
+      ]
+    : [{ title: "Latest", stories }];
 ---
 
 <EditorialLayout
@@ -31,16 +50,19 @@ const stories = (await getStories()).filter(
       </a>
     )}
   </header>
-  <section class="ed-section" aria-labelledby="category-latest">
-    <div class="ed-section-heading">
-      <h2 id="category-latest">
-        {category === "conversations" ? "Episodes" : "Latest"}
-      </h2>
-    </div>
-    <div class="ed-grid">
-      {stories.map(story => (
-        <StoryCard {story} hideCategory />
-      ))}
-    </div>
-  </section>
+  {groups.map(
+    (group, index) =>
+      group.stories.length > 0 && (
+        <section class="ed-section" aria-labelledby={`category-group-${index}`}>
+          <div class="ed-section-heading">
+            <h2 id={`category-group-${index}`}>{group.title}</h2>
+          </div>
+          <div class="ed-grid">
+            {group.stories.map(story => (
+              <StoryCard {story} />
+            ))}
+          </div>
+        </section>
+      )
+  )}
 </EditorialLayout>

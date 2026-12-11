@@ -3,16 +3,20 @@ import { getCollection, render, type CollectionEntry } from "astro:content";
 import { getImage } from "astro:assets";
 import EditorialLayout from "@/layouts/EditorialLayout.astro";
 import StoryImage from "@/components/editorial/StoryImage.astro";
+import StoryCard from "@/components/editorial/StoryCard.astro";
 import {
   editorialStory,
   explainerCanonical,
   explainerSlug,
   explainerStory,
   getEditorialEntries,
-  getSelectedPerspectives,
+  getLegacyPerspectives,
+  getStories,
   perspectiveStory,
   sections,
   storyDate,
+  storyLabel,
+  storyPath,
   watchUrl,
   type Story,
 } from "@/data/editorial";
@@ -25,19 +29,34 @@ interface Props {
     | CollectionEntry<"blog">
     | CollectionEntry<"editorialExplainer">;
   original?: string;
+  redirectTo?: string;
 }
 
 export async function getStaticPaths() {
-  const [entries, perspectives, [explainer]] = await Promise.all([
-    getEditorialEntries(),
-    getSelectedPerspectives(),
-    getCollection("editorialExplainer"),
-  ]);
+  const [entries, perspectives, [explainer], existingVideos] =
+    await Promise.all([
+      getEditorialEntries(),
+      getLegacyPerspectives(),
+      getCollection("editorialExplainer"),
+      getCollection("editorial", entry => entry.id === "amazon-ergo"),
+    ]);
   return [
     ...entries.map(entry => ({
       params: { slug: entry.id },
       props: { entry, story: editorialStory(entry) },
     })),
+    ...existingVideos
+      .filter(entry => !entries.some(published => published.id === entry.id))
+      .map(entry => ({
+        params: { slug: entry.id },
+        props: {
+          entry,
+          story: editorialStory(entry),
+          redirectTo: entry.data.videoId
+            ? watchUrl(entry.data.videoId)
+            : "/perspectives/",
+        },
+      })),
     ...perspectives.map(entry => ({
       params: { slug: entry.id.split("/").at(-1) },
       props: {
@@ -57,7 +76,9 @@ export async function getStaticPaths() {
   ];
 }
 
-const { story, entry, original } = Astro.props;
+const { story, entry, original, redirectTo } = Astro.props;
+if (redirectTo) return Astro.redirect(redirectTo, 302);
+if (!story.approved && original) return Astro.redirect(original, 302);
 const { Content } = await render(entry);
 const hasBody = Boolean(entry.body?.trim());
 const thumbnail = story.thumbnail;
@@ -67,6 +88,20 @@ const ogImage =
     : thumbnail
       ? (await getImage({ src: thumbnail, width: 1200, format: "webp" })).src
       : undefined;
+const related =
+  story.format === "full-podcast"
+    ? (await getStories()).filter(item => item.parentEpisode === story.id)
+    : [];
+const relatedGroups = [
+  {
+    label: "Related Highlights",
+    items: related.filter(item => item.format === "podcast-highlight"),
+  },
+  {
+    label: "Related Shorts",
+    items: related.filter(item => item.format === "short"),
+  },
+];
 ---
 
 <EditorialLayout
@@ -80,18 +115,29 @@ const ogImage =
   <article class="ed-article">
     <header class="ed-page-heading">
       <a class="ed-label" href={`/${story.category}/`}>
-        {sections[story.category].title}
+        {storyLabel(story)} · {sections[story.category].title}
       </a>
       <h1>{story.title}</h1>
       <p>{story.description}</p>
       <div class="ed-byline">
-        <span>{story.guest ? `Hosted by ${story.author}` : story.author}</span>
+        <span>
+          {story.format === "full-podcast"
+            ? `Hosted by ${story.author}`
+            : story.author}
+        </span>
         <time datetime={story.pubDatetime.toISOString()}>
           {storyDate(story.pubDatetime)}
         </time>
         {story.duration && <span>{story.duration}</span>}
       </div>
     </header>
+    {story.parentEpisode && (
+      <p class="ed-guest">
+        <a class="ed-text-link" href={storyPath(story.parentEpisode)}>
+          Watch the full conversation <span aria-hidden="true">→</span>
+        </a>
+      </p>
+    )}
     {story.videoId && (
       <div class="ed-video">
         <div
@@ -101,7 +147,9 @@ const ogImage =
         >
           <StoryImage {story} priority />
           <a class="ed-button ed-play" href={watchUrl(story.videoId)}>
-            Play video <span aria-hidden="true">▶</span>
+            Watch{" "}
+            {story.format === "full-podcast" ? "full conversation" : "video"}{" "}
+            <span aria-hidden="true">▶</span>
           </a>
         </div>
         <a class="ed-text-link" href={watchUrl(story.videoId)}>
@@ -119,6 +167,21 @@ const ogImage =
       <div class="app-prose ed-prose">
         <Content />
       </div>
+    )}
+    {relatedGroups.map(
+      (group, index) =>
+        group.items.length > 0 && (
+          <section class="ed-section" aria-labelledby={`related-${index}`}>
+            <div class="ed-section-heading">
+              <h2 id={`related-${index}`}>{group.label}</h2>
+            </div>
+            <div class="ed-grid">
+              {group.items.map(item => (
+                <StoryCard story={item} />
+              ))}
+            </div>
+          </section>
+        )
     )}
   </article>
 </EditorialLayout>

@@ -9,7 +9,9 @@ import EditorialNav from "./EditorialNav.astro";
       <a href="/" class="ed-brand">
         KAVRIQ
       </a>
-      <p>{publication.description}</p>
+      <p>
+        {publication.tagline} {publication.description}
+      </p>
     </div>
     <div class="ed-footer-links">
       <EditorialNav label="Footer" />

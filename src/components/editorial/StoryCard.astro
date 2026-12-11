@@ -1,24 +1,21 @@
 ---
-import { sections, storyDate, type Story } from "@/data/editorial";
+import { storyDate, storyLabel, storyPath, type Story } from "@/data/editorial";
 import StoryImage from "./StoryImage.astro";
 interface Props {
   story: Story;
-  hideCategory?: boolean;
 }
-const { story, hideCategory = false } = Astro.props;
+const { story } = Astro.props;
 ---
 
 <article class="ed-card">
   <a href={story.href}>
     <StoryImage {story} />
-    {!hideCategory && (
-      <span class="ed-label">
-        {story.category === "conversations"
-          ? "Conversations"
-          : sections[story.category].title}
-      </span>
-    )}
+    <span class="ed-label">{storyLabel(story)}</span>
     <h3>{story.title}</h3>
+    <span class="ed-text-link">
+      {story.format === "article" ? "Read" : "Watch"}{" "}
+      <span aria-hidden="true">→</span>
+    </span>
   </a>
   <p>
     {story.guest
@@ -28,4 +25,11 @@ const { story, hideCategory = false } = Astro.props;
   <time datetime={story.pubDatetime.toISOString()}>
     {storyDate(story.pubDatetime)}
   </time>
+  {story.parentEpisode && (
+    <p>
+      <a class="ed-text-link" href={storyPath(story.parentEpisode)}>
+        Watch the full conversation <span aria-hidden="true">→</span>
+      </a>
+    </p>
+  )}
 </article>

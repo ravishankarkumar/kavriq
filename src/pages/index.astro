@@ -2,49 +2,69 @@
 import EditorialLayout from "@/layouts/EditorialLayout.astro";
 import StoryCard from "@/components/editorial/StoryCard.astro";
 import StoryImage from "@/components/editorial/StoryImage.astro";
+import { getStories, publication, storyLabel } from "@/data/editorial";
 import {
-  getStories,
-  publication,
-  sections,
-  type Category,
-} from "@/data/editorial";
+  homepageFeature,
+  homepageHighlights,
+} from "@/data/editorial-selection";
 
 const stories = await getStories();
-const feature = stories.find(story => story.featured) ?? stories[0];
-const categories = Object.entries(sections) as [
-  Category,
-  (typeof sections)[Category],
-][];
-const latest = categories
-  .flatMap(
-    ([category]) =>
-      stories.find(story => story !== feature && story.category === category) ??
-      []
-  )
-  .sort((a, b) => b.pubDatetime.getTime() - a.pubDatetime.getTime());
+const feature = stories.find(story => story.id === homepageFeature);
+const remaining = stories.filter(
+  story =>
+    story !== feature &&
+    (!feature?.parentEpisode || story.id !== feature.parentEpisode)
+);
+const latest = remaining
+  .filter(story => story.format !== "full-podcast" && !story.parentEpisode)
+  .slice(0, 3);
+const full = remaining
+  .filter(story => story.format === "full-podcast")
+  .slice(0, 2);
+const featuredParent = feature?.parentEpisode;
+const usedParents = new Set(featuredParent ? [featuredParent] : []);
+const highlights = homepageHighlights
+  .flatMap(id => {
+    const story = remaining.find(
+      item => item.id === id && item.format === "podcast-highlight"
+    );
+    if (!story?.parentEpisode || usedParents.has(story.parentEpisode))
+      return [];
+    usedParents.add(story.parentEpisode);
+    return [story];
+  })
+  .slice(0, 2);
 ---
 
 <EditorialLayout>
-  <section class="ed-feature" aria-labelledby="feature-title">
-    <div class="ed-feature-copy">
-      <p class="ed-label">
-        {feature.category === "conversations"
-          ? "Conversations"
-          : sections[feature.category].title}
-      </p>
-      <h1 id="feature-title">
-        <a href={feature.href}>{feature.title}</a>
-      </h1>
-      <p>{feature.description}</p>
-      <a class="ed-button" href={feature.href}>
-        {feature.videoId ? "Watch the video" : "Explore the story"}{" "}
-        <span aria-hidden="true">→</span>
+  {feature ? (
+    <section class="ed-feature" aria-labelledby="feature-title">
+      <div class="ed-feature-copy">
+        <p class="ed-label">{storyLabel(feature)}</p>
+        <h1 id="feature-title">
+          <a href={feature.href}>{feature.title}</a>
+        </h1>
+        <p>{feature.description}</p>
+        <a class="ed-button" href={feature.href}>
+          {feature.format === "full-podcast"
+            ? "Watch full conversation"
+            : feature.format === "article"
+              ? "Read the article"
+              : "Watch the video"}{" "}
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <a
+        class="ed-feature-image"
+        href={feature.href}
+        aria-label={feature.title}
+      >
+        <StoryImage story={feature} priority />
       </a>
-    </div>
-    <a class="ed-feature-image" href={feature.href} aria-label={feature.title}>
-      <StoryImage story={feature} priority />
-    </a>
-  </section>
+    </section>
+  ) : (
+    <h1>Kavriq</h1>
+  )}
 
   {latest.length > 0 && (
     <section class="ed-section" aria-labelledby="latest">
@@ -59,32 +79,30 @@ const latest = categories
     </section>
   )}
 
-  {categories.map(([category, section]) => {
-    const picks = stories
-      .filter(story => story.category === category)
-      .slice(0, 2);
+  {[
+    { id: "full-conversations", title: "Full Conversations", stories: full },
+    {
+      id: "conversation-highlights",
+      title: "Selected Conversation Highlights",
+      stories: highlights,
+    },
+  ].map(group => {
+    if (!group.stories.length) return null;
     return (
       <section
-        class:list={[
-          "ed-section",
-          "ed-desk",
-          { "ed-conversations": category === "conversations" },
-        ]}
-        aria-labelledby={category}
+        class:list={["ed-section", "ed-conversations"]}
+        aria-labelledby={group.id}
       >
         <div class="ed-section-heading">
-          <div>
-            <h2 id={category}>{section.title}</h2>
-            <p>{section.description}</p>
-          </div>
-          <a class="ed-text-link" href={`/${category}/`}>
-            View all <span class="ed-sr-only">{section.title}</span>
+          <h2 id={group.id}>{group.title}</h2>
+          <a class="ed-text-link" href="/conversations/">
+            View all <span class="ed-sr-only">{group.title}</span>
             <span aria-hidden="true"> →</span>
           </a>
         </div>
         <div class="ed-grid ed-grid-desk">
-          {picks.map(story => (
-            <StoryCard {story} hideCategory />
+          {group.stories.map(story => (
+            <StoryCard {story} />
           ))}
         </div>
       </section>

@@ -3,6 +3,7 @@ import { SITE } from "@/config";
 import { getPath } from "@/utils/getPath";
 import { isPublicBlogPost } from "@/utils/isPublicBlogPost";
 import { frontmatter as explainer } from "@/pages/explainers/2026/08/15-what-happens-after-you-send-a-prompt-to-chatgpt.md";
+import { approvedLegacyArticles } from "./editorial-selection";
 
 export const publication = {
   tagline: "Technology, AI & Careers.",
@@ -33,6 +34,7 @@ export const sections = {
 export type Category = keyof typeof sections;
 type EditorialEntry = CollectionEntry<"editorial">;
 export type Story = Omit<EditorialEntry["data"], "thumbnail"> & {
+  id: string;
   href: string;
   thumbnail?: EditorialEntry["data"]["thumbnail"] | string;
 };
@@ -46,19 +48,30 @@ export const storyDate = (date: Date) =>
   }).format(date);
 
 export function editorialStory(entry: EditorialEntry): Story {
-  return { ...entry.data, href: storyPath(entry.id) };
+  return { ...entry.data, id: entry.id, href: storyPath(entry.id) };
 }
 
-export function getEditorialEntries() {
-  return getCollection(
+export async function getEditorialEntries() {
+  const published = await getCollection(
     "editorial",
-    ({ data }) => !data.draft && data.pubDatetime.getTime() <= Date.now()
+    ({ data }) =>
+      data.approved &&
+      data.status === "published" &&
+      data.pubDatetime.getTime() <= Date.now()
+  );
+  const episodeIds = new Set(
+    published
+      .filter(({ data }) => data.format === "full-podcast")
+      .map(({ id }) => id)
+  );
+  return published.filter(
+    ({ data }) => !data.parentEpisode || episodeIds.has(data.parentEpisode)
   );
 }
 
 // Explicitly selected editorial work from the pre-existing publication.
 // Structured technical sections are never queried to populate these feeds.
-export const perspectiveIds = [
+const existingPerspectiveAliases = [
   "06-27-ai-hype-vs-reality-mid-2026-check-in",
   "10-06-future-of-ai",
 ];
@@ -66,46 +79,70 @@ export const perspectiveIds = [
 export const explainerSlug = "what-happens-after-you-send-a-prompt-to-chatgpt";
 export const explainerCanonical = `/explainers/2026/08/15-${explainerSlug}/`;
 
-export function getSelectedPerspectives() {
+export function getLegacyPerspectives() {
   return getCollection(
     "blog",
     post =>
       isPublicBlogPost(post) &&
-      perspectiveIds.includes(post.id.split("/").at(-1) ?? "")
+      existingPerspectiveAliases.includes(post.id.split("/").at(-1) ?? "")
   );
 }
 
 export function perspectiveStory(post: CollectionEntry<"blog">): Story {
   const original = getPath(post.id, post.filePath);
+  const id = post.id.split("/").at(-1) ?? post.id;
   return {
     ...post.data,
+    id,
     category: "perspectives",
-    featured: false,
-    draft: false,
+    format: "article",
+    status: "published",
+    approved: approvedLegacyArticles.has(id),
     thumbnail: `${original}/index.png`,
-    href: storyPath(post.id.split("/").at(-1) ?? post.id),
+    href: storyPath(id),
   };
 }
 
 export const explainerStory: Story = {
+  id: explainerSlug,
   title: explainer.title,
   description: explainer.description,
   pubDatetime: new Date(explainer.pubDatetime),
   author: SITE.author,
   category: "explainers",
-  featured: false,
-  draft: false,
+  format: "article",
+  status: "published",
+  approved: approvedLegacyArticles.has(explainerSlug),
   href: storyPath(explainerSlug),
 };
 
 export async function getStories() {
   const [entries, perspectives] = await Promise.all([
     getEditorialEntries(),
-    getSelectedPerspectives(),
+    getLegacyPerspectives(),
   ]);
   return [
     ...entries.map(editorialStory),
-    ...perspectives.map(perspectiveStory),
-    explainerStory,
+    ...perspectives.map(perspectiveStory).filter(story => story.approved),
+    ...(explainerStory.approved ? [explainerStory] : []),
   ].sort((a, b) => b.pubDatetime.getTime() - a.pubDatetime.getTime());
+}
+
+export function storyLabel(story: Story) {
+  switch (story.format) {
+    case "full-podcast":
+      return "Full Conversation";
+    case "podcast-highlight":
+      return "Conversation Highlight";
+    case "short":
+      return "Short";
+    case "solo-video":
+      return story.category === "explainers"
+        ? "Video Explainer"
+        : "Video Perspective";
+    case "article":
+      return story.category === "perspectives"
+        ? "Perspective · Article"
+        : "Article";
+  }
 }
