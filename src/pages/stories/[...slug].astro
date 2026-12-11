@@ -1,0 +1,151 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import { getImage } from "astro:assets";
+import EditorialLayout from "@/layouts/EditorialLayout.astro";
+import StoryImage from "@/components/editorial/StoryImage.astro";
+import {
+  editorialStory,
+  explainerCanonical,
+  explainerSlug,
+  explainerStory,
+  getEditorialEntries,
+  getSelectedPerspectives,
+  perspectiveStory,
+  sections,
+  storyDate,
+  watchUrl,
+  type Story,
+} from "@/data/editorial";
+import { getPath } from "@/utils/getPath";
+
+interface Props {
+  story: Story;
+  entry:
+    | CollectionEntry<"editorial">
+    | CollectionEntry<"blog">
+    | CollectionEntry<"editorialExplainer">;
+  original?: string;
+}
+
+export async function getStaticPaths() {
+  const [entries, perspectives, [explainer]] = await Promise.all([
+    getEditorialEntries(),
+    getSelectedPerspectives(),
+    getCollection("editorialExplainer"),
+  ]);
+  return [
+    ...entries.map(entry => ({
+      params: { slug: entry.id },
+      props: { entry, story: editorialStory(entry) },
+    })),
+    ...perspectives.map(entry => ({
+      params: { slug: entry.id.split("/").at(-1) },
+      props: {
+        entry,
+        story: perspectiveStory(entry),
+        original: getPath(entry.id, entry.filePath) + "/",
+      },
+    })),
+    {
+      params: { slug: explainerSlug },
+      props: {
+        entry: explainer,
+        story: explainerStory,
+        original: explainerCanonical,
+      },
+    },
+  ];
+}
+
+const { story, entry, original } = Astro.props;
+const { Content } = await render(entry);
+const hasBody = Boolean(entry.body?.trim());
+const thumbnail = story.thumbnail;
+const ogImage =
+  typeof thumbnail === "string"
+    ? thumbnail
+    : thumbnail
+      ? (await getImage({ src: thumbnail, width: 1200, format: "webp" })).src
+      : undefined;
+---
+
+<EditorialLayout
+  title={story.title}
+  description={story.description}
+  author={story.author}
+  pubDatetime={story.pubDatetime}
+  ogImage={ogImage}
+  canonicalURL={original ? new URL(original, Astro.site).href : undefined}
+>
+  <article class="ed-article">
+    <header class="ed-page-heading">
+      <a class="ed-label" href={`/${story.category}/`}>
+        {sections[story.category].title}
+      </a>
+      <h1>{story.title}</h1>
+      <p>{story.description}</p>
+      <div class="ed-byline">
+        <span>{story.guest ? `Hosted by ${story.author}` : story.author}</span>
+        <time datetime={story.pubDatetime.toISOString()}>
+          {storyDate(story.pubDatetime)}
+        </time>
+        {story.duration && <span>{story.duration}</span>}
+      </div>
+    </header>
+    {story.videoId && (
+      <div class="ed-video">
+        <div
+          class="ed-player"
+          data-video-id={story.videoId}
+          data-video-title={story.title}
+        >
+          <StoryImage {story} priority />
+          <a class="ed-button ed-play" href={watchUrl(story.videoId)}>
+            Play video <span aria-hidden="true">▶</span>
+          </a>
+        </div>
+        <a class="ed-text-link" href={watchUrl(story.videoId)}>
+          Watch on YouTube <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    )}
+    {story.guest && (
+      <section class="ed-guest" aria-labelledby="episode-guest">
+        <h2 id="episode-guest">{story.guest.name}</h2>
+        <p>{story.guest.role}</p>
+      </section>
+    )}
+    {hasBody && (
+      <div class="app-prose ed-prose">
+        <Content />
+      </div>
+    )}
+  </article>
+</EditorialLayout>
+
+<script>
+  document.addEventListener("click", event => {
+    if (
+      !(event.target instanceof Element) ||
+      !(event instanceof MouseEvent) ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    const player = event.target
+      .closest(".ed-play")
+      ?.closest<HTMLElement>("[data-video-id]");
+    if (!player) return;
+    event.preventDefault();
+    const iframe = document.createElement("iframe");
+    iframe.src = `https://www.youtube-nocookie.com/embed/${player.dataset.videoId}?autoplay=1`;
+    iframe.title = player.dataset.videoTitle ?? "YouTube video";
+    iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    player.replaceChildren(iframe);
+    iframe.focus();
+  });
+</script>

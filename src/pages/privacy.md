@@ -1,7 +1,7 @@
 ---
 title: "Privacy Policy"
 description: How Kavriq handles analytics and visitor privacy.
-layout: ../layouts/DocsLayout.astro
+layout: ../layouts/EditorialMarkdownLayout.astro
 ---
 
 **Last Updated:** April 2026

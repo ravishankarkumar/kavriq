@@ -1,0 +1,39 @@
+---
+import Layout from "./Layout.astro";
+import EditorialHeader from "@/components/editorial/EditorialHeader.astro";
+import EditorialFooter from "@/components/editorial/EditorialFooter.astro";
+import { publication } from "@/data/editorial";
+import "@/styles/editorial.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  author?: string;
+  ogImage?: string;
+  canonicalURL?: string;
+  pubDatetime?: Date;
+  schemaType?: "BlogPosting" | "WebPage" | "CollectionPage";
+}
+
+const {
+  title,
+  description = publication.description,
+  ...metadata
+} = Astro.props;
+---
+
+<Layout
+  editorial
+  title={title ? `${title} | KAVRIQ` : `KAVRIQ | ${publication.tagline}`}
+  description={description}
+  {...metadata}
+>
+  <a class="ed-skip" href="#main-content">
+    Skip to content
+  </a>
+  <EditorialHeader />
+  <main id="main-content" class="ed-wrap ed-main" data-pagefind-body>
+    <slot />
+  </main>
+  <EditorialFooter />
+</Layout>

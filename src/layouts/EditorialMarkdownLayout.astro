@@ -1,0 +1,21 @@
+---
+import type { MarkdownLayoutProps } from "astro";
+import EditorialLayout from "./EditorialLayout.astro";
+
+type Props = MarkdownLayoutProps<{ title: string; description?: string }>;
+const { frontmatter } = Astro.props;
+---
+
+<EditorialLayout
+  title={frontmatter.title}
+  description={frontmatter.description}
+>
+  <article class="ed-article">
+    <header class="ed-page-heading">
+      <h1>{frontmatter.title}</h1>
+    </header>
+    <div class="app-prose ed-prose">
+      <slot />
+    </div>
+  </article>
+</EditorialLayout>

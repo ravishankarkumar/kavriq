@@ -1,138 +1,110 @@
 ---
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
+import EditorialLayout from "@/layouts/EditorialLayout.astro";
+import StoryCard from "@/components/editorial/StoryCard.astro";
+import StoryImage from "@/components/editorial/StoryImage.astro";
+import {
+  getStories,
+  publication,
+  sections,
+  type Category,
+} from "@/data/editorial";
+
+const stories = await getStories();
+const feature = stories.find(story => story.featured) ?? stories[0];
+const categories = Object.entries(sections) as [
+  Category,
+  (typeof sections)[Category],
+][];
+const latest = categories
+  .flatMap(
+    ([category]) =>
+      stories.find(story => story !== feature && story.category === category) ??
+      []
+  )
+  .sort((a, b) => b.pubDatetime.getTime() - a.pubDatetime.getTime());
 ---
 
-<Layout>
-  <Header />
-  <main id="main-content" data-layout="index" class="app-layout">
-    <section
-      id="hero"
-      class="landing-hero grid items-center gap-8 pt-8 pb-6 sm:pt-10 lg:pt-12"
-    >
-      <div class="max-w-4xl">
-        <p class="tech-label mb-4 text-xs font-semibold tracking-[0.2em] text-accent uppercase">
-          Learn from first principles
-        </p>
-        <h1 class="max-w-4xl text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
-          Maths, Software Systems &amp; AI
-        </h1>
-        <p class="mt-4 max-w-3xl text-base leading-7 text-foreground/72">
-          First-principles explanations of the mathematics, models, and systems
-          behind modern AI.
-        </p>
-      </div>
-
-      <div class="kavriq-hero-brand" aria-hidden="true">
-        <video
-          class="kavriq-hero-animation"
-          autoplay
-          loop
-          muted
-          playsinline
-          preload="metadata"
-          poster="/brand/kavriq-logo.png"
-        >
-          <source src="/brand/kavriq-logo-splash.webm" type="video/webm" />
-        </video>
-        <img
-          class="kavriq-hero-static"
-          src="/brand/kavriq-logo.png"
-          alt=""
-          width="1200"
-          height="1200"
-        />
-      </div>
-    </section>
-
-    <section class="pt-5 pb-14 lg:pb-18">
-      <div class="grid gap-4 md:grid-cols-3">
-        <a
-          href="/learning"
-          class="surface-panel group block rounded-2xl border border-border p-6 transition-colors hover:border-accent/50 sm:p-7"
-        >
-          <p class="tech-label text-xs font-semibold tracking-[0.18em] text-accent uppercase">
-            01
-          </p>
-          <h2 class="mt-5 text-2xl font-semibold tracking-tight">Learning</h2>
-          <p class="mt-3 text-sm leading-6 text-foreground/68">
-            Follow structured paths from first principles to working intuition.
-          </p>
-          <span class="mt-8 inline-flex text-sm font-medium text-accent">
-            Start learning
-          </span>
-        </a>
-        <a
-          href="/engineering"
-          class="surface-panel group block rounded-2xl border border-border p-6 transition-colors hover:border-accent/50 sm:p-7"
-        >
-          <p class="tech-label text-xs font-semibold tracking-[0.18em] text-accent uppercase">
-            02
-          </p>
-          <h2 class="mt-5 text-2xl font-semibold tracking-tight">
-            Engineering
-          </h2>
-          <p class="mt-3 text-sm leading-6 text-foreground/68">
-            Use practical references for designing, debugging, and maintaining
-            AI systems.
-          </p>
-          <span class="mt-8 inline-flex text-sm font-medium text-accent">
-            Open handbooks
-          </span>
-        </a>
-        <a
-          href="/blogs"
-          class="surface-panel group block rounded-2xl border border-border p-6 transition-colors hover:border-accent/50 sm:p-7"
-        >
-          <p class="tech-label text-xs font-semibold tracking-[0.18em] text-accent uppercase">
-            03
-          </p>
-          <h2 class="mt-5 text-2xl font-semibold tracking-tight">Blogs</h2>
-          <p class="mt-3 text-sm leading-6 text-foreground/68">
-            Read essays, notes, and observations on how the field is changing.
-          </p>
-          <span class="mt-8 inline-flex text-sm font-medium text-accent">
-            Browse essays
-          </span>
-        </a>
-      </div>
-
-      <a
-        href="/conversations"
-        class="surface-panel group mt-4 grid overflow-hidden rounded-2xl border border-border transition-colors hover:border-accent/50 md:grid-cols-[minmax(0,1fr)_auto] md:items-center"
-      >
-        <div class="p-6 sm:p-7">
-          <p class="tech-label text-xs font-semibold tracking-[0.18em] text-accent uppercase">
-            New · Kavriq Conversations
-          </p>
-          <h2 class="mt-4 text-2xl font-semibold tracking-tight">
-            Kavriq Conversations — Exploring technology through the people
-            shaping it.
-          </h2>
-          <p class="mt-3 max-w-2xl text-sm leading-6 text-foreground/68">
-            Watch thoughtful, unscripted conversations with engineers,
-            technologists, educators, entrepreneurs, and curious minds.
-          </p>
-        </div>
-        <span class="m-6 mt-0 inline-flex items-center text-sm font-semibold text-accent sm:m-7 sm:mt-0 md:mt-7 md:whitespace-nowrap">
-          Watch the first episode{" "}
-          <span aria-hidden="true" class="ms-2">
-            →
-          </span>
-        </span>
+<EditorialLayout>
+  <section class="ed-feature" aria-labelledby="feature-title">
+    <div class="ed-feature-copy">
+      <p class="ed-label">
+        {feature.category === "conversations"
+          ? "Conversations"
+          : sections[feature.category].title}
+      </p>
+      <h1 id="feature-title">
+        <a href={feature.href}>{feature.title}</a>
+      </h1>
+      <p>{feature.description}</p>
+      <a class="ed-button" href={feature.href}>
+        {feature.videoId ? "Watch the video" : "Explore the story"}{" "}
+        <span aria-hidden="true">→</span>
       </a>
-    </section>
-  </main>
-  <Footer />
-</Layout>
+    </div>
+    <a class="ed-feature-image" href={feature.href} aria-label={feature.title}>
+      <StoryImage story={feature} priority />
+    </a>
+  </section>
 
-<script>
-  document.addEventListener("astro:page-load", () => {
-    const indexLayout = (document.querySelector("#main-content") as HTMLElement)
-      ?.dataset?.layout;
-    if (indexLayout) {
-      sessionStorage.setItem("backUrl", "/");
-    }
-  });
-</script>
+  {latest.length > 0 && (
+    <section class="ed-section" aria-labelledby="latest">
+      <div class="ed-section-heading">
+        <h2 id="latest">Latest from Kavriq</h2>
+      </div>
+      <div class="ed-grid">
+        {latest.map(story => (
+          <StoryCard {story} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  {categories.map(([category, section]) => {
+    const picks = stories
+      .filter(story => story.category === category)
+      .slice(0, 2);
+    return (
+      <section
+        class:list={[
+          "ed-section",
+          "ed-desk",
+          { "ed-conversations": category === "conversations" },
+        ]}
+        aria-labelledby={category}
+      >
+        <div class="ed-section-heading">
+          <div>
+            <h2 id={category}>{section.title}</h2>
+            <p>{section.description}</p>
+          </div>
+          <a class="ed-text-link" href={`/${category}/`}>
+            View all <span class="ed-sr-only">{section.title}</span>
+            <span aria-hidden="true"> →</span>
+          </a>
+        </div>
+        <div class="ed-grid ed-grid-desk">
+          {picks.map(story => (
+            <StoryCard {story} hideCategory />
+          ))}
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="ed-section ed-mission" aria-labelledby="about-kavriq">
+    <div>
+      <h2 id="about-kavriq">About Kavriq</h2>
+      <p>{publication.description} Founded and hosted by Ravi Shankar.</p>
+      <a class="ed-text-link" href="/about/">
+        Meet the founder <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    <div>
+      <h2>Kavriq on YouTube</h2>
+      <p>Find new conversations, perspectives and explainers on the channel.</p>
+      <a class="ed-button" href={publication.subscribe}>
+        Subscribe on YouTube <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </section>
+</EditorialLayout>

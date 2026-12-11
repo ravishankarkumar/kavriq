@@ -1,0 +1,41 @@
+---
+import EditorialLayout from "@/layouts/EditorialLayout.astro";
+import { publication } from "@/data/editorial";
+---
+
+<EditorialLayout title="About Kavriq">
+  <header class="ed-page-heading">
+    <p class="ed-label">{publication.tagline}</p>
+    <h1>About Kavriq</h1>
+    <p>{publication.description}</p>
+  </header>
+  <div class="ed-about">
+    <section>
+      <h2>Our editorial approach</h2>
+      <p>
+        Kavriq is an independent, video-first technology publication. We cover
+        artificial intelligence, careers, employment and the people living
+        through technological change.
+      </p>
+      <p>
+        Perspectives make room for independent judgment. Conversations draw on
+        the experiences of people working in and around technology. Explainers
+        make the ideas behind the headlines easier to understand.
+      </p>
+      <p>
+        Across those formats, we aim to explain what we know, show how we
+        reached a conclusion, and be clear about what remains uncertain.
+      </p>
+    </section>
+    <section>
+      <h2>Ravi Shankar</h2>
+      <p>
+        Ravi is Kavriq’s founder and host, and a software engineer whose work
+        spans AI systems, developer platforms and cloud infrastructure.
+      </p>
+      <a class="ed-text-link" href={publication.contact}>
+        Contact Ravi on LinkedIn <span aria-hidden="true">↗</span>
+      </a>
+    </section>
+  </div>
+</EditorialLayout>

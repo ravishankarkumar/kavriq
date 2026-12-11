@@ -1,0 +1,31 @@
+---
+import { sections, storyDate, type Story } from "@/data/editorial";
+import StoryImage from "./StoryImage.astro";
+interface Props {
+  story: Story;
+  hideCategory?: boolean;
+}
+const { story, hideCategory = false } = Astro.props;
+---
+
+<article class="ed-card">
+  <a href={story.href}>
+    <StoryImage {story} />
+    {!hideCategory && (
+      <span class="ed-label">
+        {story.category === "conversations"
+          ? "Conversations"
+          : sections[story.category].title}
+      </span>
+    )}
+    <h3>{story.title}</h3>
+  </a>
+  <p>
+    {story.guest
+      ? `${story.guest.name} · ${story.guest.role}`
+      : story.description}
+  </p>
+  <time datetime={story.pubDatetime.toISOString()}>
+    {storyDate(story.pubDatetime)}
+  </time>
+</article>

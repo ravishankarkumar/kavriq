@@ -1,0 +1,46 @@
+---
+import EditorialLayout from "@/layouts/EditorialLayout.astro";
+import StoryCard from "./StoryCard.astro";
+import {
+  getStories,
+  publication,
+  sections,
+  type Category,
+} from "@/data/editorial";
+interface Props {
+  category: Category;
+}
+const { category } = Astro.props;
+const section = sections[category];
+const stories = (await getStories()).filter(
+  story => story.category === category
+);
+---
+
+<EditorialLayout
+  title={section.title}
+  description={section.description}
+  schemaType="CollectionPage"
+>
+  <header class="ed-page-heading">
+    <h1>{section.title}</h1>
+    <p>{section.description}</p>
+    {category === "conversations" && (
+      <a class="ed-text-link" href={publication.podcast}>
+        Watch the series on YouTube <span aria-hidden="true">↗</span>
+      </a>
+    )}
+  </header>
+  <section class="ed-section" aria-labelledby="category-latest">
+    <div class="ed-section-heading">
+      <h2 id="category-latest">
+        {category === "conversations" ? "Episodes" : "Latest"}
+      </h2>
+    </div>
+    <div class="ed-grid">
+      {stories.map(story => (
+        <StoryCard {story} hideCategory />
+      ))}
+    </div>
+  </section>
+</EditorialLayout>

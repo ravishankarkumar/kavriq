@@ -1,30 +1,12 @@
 ---
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
-import LinkButton from "@/components/LinkButton.astro";
-import { SITE } from "@/config";
+import EditorialLayout from "@/layouts/EditorialLayout.astro";
 ---
 
-<Layout title={`404 Not Found | ${SITE.title}`}>
-  <Header />
-
-  <main
-    id="main-content"
-    class="app-layout flex flex-1 items-center justify-center"
-  >
-    <div class="mb-14 flex flex-col items-center justify-center">
-      <h1 class="text-9xl font-bold text-accent">404</h1>
-      <span aria-hidden="true">¯\_(ツ)_/¯</span>
-      <p class="mt-4 text-2xl sm:text-3xl">Page Not Found</p>
-      <LinkButton
-        href="/"
-        class="my-6 text-lg underline decoration-1 decoration-foreground/30 underline-offset-6 transition-colors hover:text-accent hover:decoration-accent/45"
-      >
-        Go back home
-      </LinkButton>
-    </div>
-  </main>
-
-  <Footer />
-</Layout>
+<EditorialLayout title="404 · Page not found">
+  <div class="ed-page-heading">
+    <p class="ed-label">404</p>
+    <h1>Page not found</h1>
+    <p>Visit the homepage for the latest stories from Kavriq.</p>
+    <a class="ed-button" href="/">Go back home</a>
+  </div>
+</EditorialLayout>

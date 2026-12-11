@@ -1,0 +1,25 @@
+---
+import { publication } from "@/data/editorial";
+import EditorialNav from "./EditorialNav.astro";
+---
+
+<footer class="ed-footer">
+  <div class="ed-wrap ed-footer-inner">
+    <div>
+      <a href="/" class="ed-brand">
+        KAVRIQ
+      </a>
+      <p>{publication.description}</p>
+    </div>
+    <div class="ed-footer-links">
+      <EditorialNav label="Footer" />
+      <nav class="ed-nav" aria-label="Social and site information">
+        <a href={publication.youtube}>YouTube</a>
+        <a href={publication.contact}>LinkedIn / Contact</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/disclaimer/">Disclaimer</a>
+      </nav>
+    </div>
+    <small>© {new Date().getFullYear()} KAVRIQ</small>
+  </div>
+</footer>

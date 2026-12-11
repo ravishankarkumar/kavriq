@@ -1,0 +1,45 @@
+---
+import { Image } from "astro:assets";
+import type { Story } from "@/data/editorial";
+
+interface Props {
+  story: Story;
+  priority?: boolean;
+}
+const { story, priority = false } = Astro.props;
+const { thumbnail } = story;
+---
+
+<div class="ed-image">
+  {typeof thumbnail === "string" ? (
+    <img
+      src={thumbnail}
+      alt=""
+      width="1200"
+      height="630"
+      loading={priority ? "eager" : "lazy"}
+    />
+  ) : thumbnail ? (
+    <Image
+      src={thumbnail}
+      alt=""
+      widths={[400, 640, 960, 1200]}
+      sizes={
+        priority
+          ? "(min-width: 900px) 60vw, 100vw"
+          : "(min-width: 900px) 34vw, 100vw"
+      }
+      loading={priority ? "eager" : "lazy"}
+      fetchpriority={priority ? "high" : undefined}
+    />
+  ) : (
+    <div
+      class:list={["ed-image-title", `ed-image-${story.category}`]}
+      aria-hidden="true"
+    >
+      <span>KAVRIQ</span>
+      <span>{story.title}</span>
+    </div>
+  )}
+  {story.duration && <span class="ed-duration">{story.duration}</span>}
+</div>

@@ -1,0 +1,27 @@
+---
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+const current = Astro.url.pathname.replace(/\/$/, "") || "/";
+const links = [
+  ["/", "Home"],
+  ["/perspectives/", "Perspectives"],
+  ["/conversations/", "Conversations"],
+  ["/explainers/", "Explainers"],
+  ["/about/", "About"],
+];
+---
+
+<nav aria-label={label} class="ed-nav">
+  {links.map(([href, text]) => (
+    <a
+      href={href}
+      aria-current={
+        current === (href.replace(/\/$/, "") || "/") ? "page" : undefined
+      }
+    >
+      {text}
+    </a>
+  ))}
+</nav>

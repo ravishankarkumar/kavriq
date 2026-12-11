@@ -1,12 +1,12 @@
 ---
 title: "Disclaimer"
 description: Important information about Kavriq content, examples, and code usage.
-layout: ../layouts/DocsLayout.astro
+layout: ../layouts/EditorialMarkdownLayout.astro
 ---
 
 **Last Updated:** April 2026
 
-Kavriq is an educational website focused on AI systems, agentic AI, and engineering practice.
+Kavriq is an independent technology publication. The site also hosts previously published technical reference material.
 
 The site is still evolving, and some examples, code snippets, commands, notebooks, or companion projects may not run exactly as written in every environment.
 

@@ -1,0 +1,17 @@
+---
+import { publication } from "@/data/editorial";
+import EditorialNav from "./EditorialNav.astro";
+---
+
+<header class="ed-header">
+  <div class="ed-wrap ed-masthead">
+    <a href="/" class="ed-brand" aria-label="Kavriq home">
+      <span>KAVRIQ</span>
+      <small>{publication.tagline}</small>
+    </a>
+    <EditorialNav label="Primary" />
+    <a class="ed-subscribe" href={publication.subscribe}>
+      Subscribe on YouTube <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+</header>

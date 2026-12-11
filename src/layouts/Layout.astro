@@ -22,6 +22,7 @@ type Props = {
   modDatetime?: Date | null;
   scrollSmooth?: boolean;
   schemaType?: "BlogPosting" | "WebPage" | "CollectionPage";
+  editorial?: boolean;
 };
 
 const {
@@ -35,6 +36,7 @@ const {
   modDatetime,
   scrollSmooth = false,
   schemaType,
+  editorial = false,
 } = Astro.props;
 
 const socialImageURL = new URL(ogImage, Astro.url);
@@ -74,6 +76,8 @@ const structuredData = {
   dir={SITE.dir}
   lang=`${SITE.lang ?? "en"}`
   class={`${scrollSmooth && "scroll-smooth"}`}
+  data-editorial={editorial ? "" : undefined}
+  data-theme={editorial ? "light" : undefined}
   data-pagefind-ignore={shouldNoIndex ? "all" : undefined}
 >
   <head>
@@ -131,12 +135,16 @@ const structuredData = {
 
     <!-- Enable RSS feed auto-discovery  -->
     <!-- https://docs.astro.build/en/recipes/rss/#enabling-rss-feed-auto-discovery -->
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={SITE.title}
-      href={new URL("rss.xml", Astro.site)}
-    />
+    {
+      !editorial && (
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={SITE.title}
+          href={new URL("rss.xml", Astro.site)}
+        />
+      )
+    }
 
     <meta name="theme-color" content="" />
 
