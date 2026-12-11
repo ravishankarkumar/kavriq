@@ -1,5 +1,23 @@
 # Kavriq editorial catalogue audit
 
+## Approved playlist sync — 12 December 2026
+
+The initial audit below records the catalogue at the time of review. The playlist follow-up approved Amazon Ergo under Perspectives, Anthropic’s cryptography video under Explainers, and the following extracts under the full Dibakar Sen episode. The original India IT highlight remains the sole extract selected for the homepage. The five unavailable items reported by YouTube and the videos outside the verified editorial playlists were excluded from this sync. The two legacy articles under review remain available at their original URLs.
+
+| Format | Added to the catalogue | Parent episode |
+| --- | --- | --- |
+| Solo video | [Amazon Ergo](https://www.youtube.com/watch?v=nsETIpIz-Jw) in [Perspectives](https://www.youtube.com/playlist?list=PLfmh0HtCmf5M) | — |
+| Solo video | [Anthropic’s AI and Cryptography](https://www.youtube.com/watch?v=UV-psioSjkE) in [Explainers](https://www.youtube.com/playlist?list=PLfu0Yn7Ugh6o) | — |
+| Podcast highlight | [How Will Junior Engineers Learn When AI Writes the Code?](https://www.youtube.com/watch?v=pHFJjGDu4zc) | Dibakar Sen |
+| Podcast highlight | [Will AI Replace Software Engineers?](https://www.youtube.com/watch?v=GBVDvmw1euI) | Dibakar Sen |
+| Podcast highlight | [What Makes a Good Software Engineer?](https://www.youtube.com/watch?v=eekITGFb598) | Dibakar Sen |
+| Short | [AI Is Different](https://www.youtube.com/shorts/E21etNRqP2I) | Dibakar Sen |
+| Short | [Code Is Cheap. Engineering Judgment Isn't.](https://www.youtube.com/shorts/HrCd6AeHxI8) | Dibakar Sen |
+
+Each extract’s YouTube description links to the [full episode](https://www.youtube.com/watch?v=InCzZtvSp1A). The three long-form clips are also listed in the [official Highlights playlist](https://www.youtube.com/playlist?list=PLSoKcXZdQBuM).
+
+## Initial audit
+
 The review covers all six editorial entries on the initial redesign. “Published” describes the original source. Website approval separately controls discovery. The full Dibakar Sen conversation, its India IT highlight, and the mid-2026 AI article are approved for this correction. The two other legacy articles and the verified solo videos below are awaiting editorial approval.
 
 | Title | Category | Format | Publication and approval | Original source / YouTube | Parent episode | Initial website URL | Action |

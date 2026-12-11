@@ -4,7 +4,7 @@ description: "A Kavriq Perspective on the economics of AI inference and why dist
 category: perspectives
 format: solo-video
 status: published
-approved: false
+approved: true
 pubDatetime: 2026-12-03T02:40:20+05:30
 author: Ravi Shankar
 videoId: nsETIpIz-Jw
