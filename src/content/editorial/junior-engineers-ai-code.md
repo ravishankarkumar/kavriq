@@ -3,7 +3,7 @@ title: "How Will Junior Engineers Learn When AI Writes the Code? | Dibakar Sen"
 description: "Ravi Shankar and Dibakar Sen discuss how early-career engineers can learn when AI writes code."
 category: conversations
 format: podcast-highlight
-status: published
+status: archived
 approved: true
 parentEpisode: dibakar-sen
 pubDatetime: 2026-12-07T20:00:32+05:30

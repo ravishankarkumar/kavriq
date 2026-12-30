@@ -38,7 +38,10 @@ export async function getStaticPaths() {
       getEditorialEntries(),
       getLegacyPerspectives(),
       getCollection("editorialExplainer"),
-      getCollection("editorial", entry => entry.id === "amazon-ergo"),
+      getCollection(
+        "editorial",
+        ({ id, data }) => id === "amazon-ergo" || data.status === "archived"
+      ),
     ]);
   return [
     ...entries.map(entry => ({
@@ -52,9 +55,15 @@ export async function getStaticPaths() {
         props: {
           entry,
           story: editorialStory(entry),
-          redirectTo: entry.data.videoId
-            ? watchUrl(entry.data.videoId)
-            : "/perspectives/",
+          redirectTo:
+            entry.data.status === "archived"
+              ? entry.data.parentEpisode &&
+                entries.some(parent => parent.id === entry.data.parentEpisode)
+                ? storyPath(entry.data.parentEpisode)
+                : `/${entry.data.category}/`
+              : entry.data.videoId
+                ? watchUrl(entry.data.videoId)
+                : `/${entry.data.category}/`,
         },
       })),
     ...perspectives.map(entry => ({

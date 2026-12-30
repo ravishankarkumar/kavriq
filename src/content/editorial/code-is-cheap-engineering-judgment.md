@@ -3,7 +3,7 @@ title: "Code Is Cheap. Engineering Judgment Isn't. | Dibakar Sen #Shorts"
 description: "Dibakar Sen reflects on the value of engineering judgment when code is cheap to generate."
 category: conversations
 format: short
-status: published
+status: archived
 approved: true
 parentEpisode: dibakar-sen
 pubDatetime: 2026-12-05T08:42:34+05:30

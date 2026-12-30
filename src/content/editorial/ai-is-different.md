@@ -3,7 +3,7 @@ title: "AI Is Different: It's significantky different than other changes in IT |
 description: "Dibakar Sen reflects on how AI differs from earlier changes in IT."
 category: conversations
 format: short
-status: published
+status: archived
 approved: true
 parentEpisode: dibakar-sen
 pubDatetime: 2026-12-09T20:00:24+05:30
