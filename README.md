@@ -28,9 +28,9 @@ guest:
 - For a video, use the 11-character YouTube ID from the watch link. Store an approved thumbnail under `src/assets/editorial/` and reference it with a path relative to the Markdown file.
 - For a podcast or interview, use `conversations` and include the guest’s name and role. Add show notes or a transcript below the frontmatter when available.
 - For a written story, omit `videoId` and `duration`, then write the article below the frontmatter. An article with a video uses both.
-- For a conversation highlight or short, set `parentEpisode` to the full podcast’s slug. Extracts are discoverable only when their parent is also public.
+- Public video listings include solo videos and full conversations. Archived extracts retain their former URLs as redirects to the full conversation.
 - Set `status: published` and `approved: true` after verifying the source and approving its inclusion. Future-dated stories become eligible on the first build after their publication time.
-- Select the homepage feature and highlights by slug in `src/data/editorial-selection.ts`. Add a legacy article to the allowlist there only after editorial approval. See [the catalogue audit](EDITORIAL_AUDIT.md).
+- Select the homepage feature by slug in `src/data/editorial-selection.ts`. Add a legacy article to the allowlist there only after editorial approval. See [the catalogue audit](EDITORIAL_AUDIT.md).
 - Run `npm run lint` and `npm run build`, then preview the homepage, category and story URL.
 
 Editorial components live in `src/components/editorial/` and use `EditorialLayout.astro`. Editorial feeds draw from the new collection and the explicitly selected published pieces in `src/data/editorial.ts`. Those selected pieces reuse their existing source and keep the original canonical URLs. The older technical routes continue to use their legacy layouts, navigation and search. The technical archive information below is retained for maintainers.

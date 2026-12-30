@@ -3,7 +3,6 @@ import { getCollection, render, type CollectionEntry } from "astro:content";
 import { getImage } from "astro:assets";
 import EditorialLayout from "@/layouts/EditorialLayout.astro";
 import StoryImage from "@/components/editorial/StoryImage.astro";
-import StoryCard from "@/components/editorial/StoryCard.astro";
 import {
   editorialStory,
   explainerCanonical,
@@ -11,7 +10,6 @@ import {
   explainerStory,
   getEditorialEntries,
   getLegacyPerspectives,
-  getStories,
   perspectiveStory,
   sections,
   storyDate,
@@ -97,20 +95,6 @@ const ogImage =
     : thumbnail
       ? (await getImage({ src: thumbnail, width: 1200, format: "webp" })).src
       : undefined;
-const related =
-  story.format === "full-podcast"
-    ? (await getStories()).filter(item => item.parentEpisode === story.id)
-    : [];
-const relatedGroups = [
-  {
-    label: "Related Highlights",
-    items: related.filter(item => item.format === "podcast-highlight"),
-  },
-  {
-    label: "Related Shorts",
-    items: related.filter(item => item.format === "short"),
-  },
-];
 ---
 
 <EditorialLayout
@@ -140,13 +124,6 @@ const relatedGroups = [
         {story.duration && <span>{story.duration}</span>}
       </div>
     </header>
-    {story.parentEpisode && (
-      <p class="ed-guest">
-        <a class="ed-text-link" href={storyPath(story.parentEpisode)}>
-          Watch the full conversation <span aria-hidden="true">→</span>
-        </a>
-      </p>
-    )}
     {story.videoId && (
       <div class="ed-video">
         <div
@@ -176,21 +153,6 @@ const relatedGroups = [
       <div class="app-prose ed-prose">
         <Content />
       </div>
-    )}
-    {relatedGroups.map(
-      (group, index) =>
-        group.items.length > 0 && (
-          <section class="ed-section" aria-labelledby={`related-${index}`}>
-            <div class="ed-section-heading">
-              <h2 id={`related-${index}`}>{group.label}</h2>
-            </div>
-            <div class="ed-grid">
-              {group.items.map(item => (
-                <StoryCard story={item} />
-              ))}
-            </div>
-          </section>
-        )
     )}
   </article>
 </EditorialLayout>

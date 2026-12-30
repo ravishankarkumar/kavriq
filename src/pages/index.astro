@@ -3,36 +3,16 @@ import EditorialLayout from "@/layouts/EditorialLayout.astro";
 import StoryCard from "@/components/editorial/StoryCard.astro";
 import StoryImage from "@/components/editorial/StoryImage.astro";
 import { getStories, publication, storyLabel } from "@/data/editorial";
-import {
-  homepageFeature,
-  homepageHighlights,
-} from "@/data/editorial-selection";
+import { homepageFeature } from "@/data/editorial-selection";
 
 const stories = await getStories();
 const feature = stories.find(story => story.id === homepageFeature);
-const remaining = stories.filter(
-  story =>
-    story !== feature &&
-    (!feature?.parentEpisode || story.id !== feature.parentEpisode)
-);
+const remaining = stories.filter(story => story !== feature);
 const latest = remaining
-  .filter(story => story.format !== "full-podcast" && !story.parentEpisode)
+  .filter(story => story.format !== "full-podcast")
   .slice(0, 3);
 const full = remaining
   .filter(story => story.format === "full-podcast")
-  .slice(0, 2);
-const featuredParent = feature?.parentEpisode;
-const usedParents = new Set(featuredParent ? [featuredParent] : []);
-const highlights = homepageHighlights
-  .flatMap(id => {
-    const story = remaining.find(
-      item => item.id === id && item.format === "podcast-highlight"
-    );
-    if (!story?.parentEpisode || usedParents.has(story.parentEpisode))
-      return [];
-    usedParents.add(story.parentEpisode);
-    return [story];
-  })
   .slice(0, 2);
 ---
 
@@ -87,35 +67,25 @@ const highlights = homepageHighlights
     </section>
   )}
 
-  {[
-    { id: "full-conversations", title: "Full Conversations", stories: full },
-    {
-      id: "conversation-highlights",
-      title: "Selected Conversation Highlights",
-      stories: highlights,
-    },
-  ].map(group => {
-    if (!group.stories.length) return null;
-    return (
-      <section
-        class:list={["ed-section", "ed-conversations"]}
-        aria-labelledby={group.id}
-      >
-        <div class="ed-section-heading">
-          <h2 id={group.id}>{group.title}</h2>
-          <a class="ed-text-link" href="/conversations/">
-            View all <span class="ed-sr-only">{group.title}</span>
-            <span aria-hidden="true"> →</span>
-          </a>
-        </div>
-        <div class="ed-grid ed-grid-desk">
-          {group.stories.map(story => (
-            <StoryCard {story} />
-          ))}
-        </div>
-      </section>
-    );
-  })}
+  {full.length > 0 && (
+    <section
+      class:list={["ed-section", "ed-conversations"]}
+      aria-labelledby="full-conversations"
+    >
+      <div class="ed-section-heading">
+        <h2 id="full-conversations">Full Conversations</h2>
+        <a class="ed-text-link" href="/conversations/">
+          View all <span class="ed-sr-only">conversations</span>
+          <span aria-hidden="true"> →</span>
+        </a>
+      </div>
+      <div class="ed-grid ed-grid-desk">
+        {full.map(story => (
+          <StoryCard {story} />
+        ))}
+      </div>
+    </section>
+  )}
 
   <section class="ed-section ed-mission" aria-labelledby="about-kavriq">
     <div>

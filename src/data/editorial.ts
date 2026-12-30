@@ -8,7 +8,7 @@ import { approvedLegacyArticles } from "./editorial-selection";
 export const publication = {
   tagline: "Technology, AI & Careers.",
   description:
-    "Exploring how technology is changing the world, the way we work, and the lives we live.",
+    "An independent English-language channel about technology, AI and careers. We explore what is changing, why it matters, and what it means for the way we work and live.",
   subscribe: "https://www.youtube.com/@kavriq?sub_confirmation=1",
   youtube: "https://www.youtube.com/@kavriq",
   podcast: "https://www.youtube.com/playlist?list=PLCy6Wh-MKP2k",
@@ -57,16 +57,11 @@ export async function getEditorialEntries() {
     ({ data }) =>
       data.approved &&
       data.status === "published" &&
+      data.format !== "podcast-highlight" &&
+      data.format !== "short" &&
       data.pubDatetime.getTime() <= Date.now()
   );
-  const episodeIds = new Set(
-    published
-      .filter(({ data }) => data.format === "full-podcast")
-      .map(({ id }) => id)
-  );
-  return published.filter(
-    ({ data }) => !data.parentEpisode || episodeIds.has(data.parentEpisode)
-  );
+  return published;
 }
 
 // Explicitly selected editorial work from the pre-existing publication.
